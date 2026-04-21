@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Textile Broker Transaction</title>
+
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f5f7fa;
+      margin: 0;
+      padding: 20px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: auto;
+      background: #fff;
+      padding: 25px;
+      border-radius: 10px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .section {
+      margin-bottom: 20px;
+      padding: 15px;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      background: #fafafa;
+    }
+
+    .section h3 {
+      margin-bottom: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: bold;
+      display: block;
+      margin-bottom: 5px;
+    }
+
+    input, select {
+      width: 100%;
+      padding: 8px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    .full {
+      grid-column: span 2;
+    }
+
+    .total {
+      font-size: 18px;
+      font-weight: bold;
+      color: green;
+      margin-top: 10px;
+    }
+
+    .confirm {
+      text-align: center;
+      margin-top: 20px;
+    }
+
+    button {
+      background: #007bff;
+      color: white;
+      border: none;
+      padding: 12px 25px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 16px;
+    }
+
+    button:hover {
+      background: #0056b3;
+    }
+
+    .agreement {
+      margin-top: 10px;
+    }
+  </style>
+</head>
+
+<body>
+
+<div class="container">
+  <h2>Textile Deal Transaction Page</h2>
+
+  <!-- Brokers Info -->
+  <div class="section">
+    <h3>Broker Details</h3>
+    <div class="grid">
+      <div>
+        <strong>Broker A:</strong><br>
+        Name: Raj Textiles<br>
+        City: Surat<br>
+        Type: Finished Goods
+      </div>
+      <div>
+        <strong>Broker B:</strong><br>
+        Name: Mumbai Fabrics<br>
+        City: Mumbai<br>
+        Type: Gray Goods
+      </div>
+    </div>
+  </div>
+
+  <!-- Fabric Details -->
+  <div class="section">
+    <h3>Fabric Details</h3>
+    <p><strong>Fabric Type:</strong> Polyester Blend</p>
+    <p><strong>Components:</strong> Polyester, Lycra</p>
+  </div>
+
+  <!-- Deal Inputs -->
+  <div class="section">
+    <h3>Deal Specifications</h3>
+
+    <div class="grid">
+      <div>
+        <label>Quantity (meters)</label>
+        <input type="number" id="qty" placeholder="Enter quantity">
+      </div>
+
+      <div>
+        <label>Rate (₹ per meter)</label>
+        <input type="number" id="rate" placeholder="Enter rate">
+      </div>
+
+      <div class="full">
+        <label>Select Color</label>
+        <select id="color">
+          <option value="">-- Select Color --</option>
+          <option>Red</option>
+          <option>Blue</option>
+          <option>Black</option>
+          <option>White</option>
+          <option>Custom</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="total">
+      Total Amount: ₹ <span id="total">0</span>
+    </div>
+  </div>
+
+  <!-- Agreement -->
+  <div class="section">
+    <h3>Agreement</h3>
+    <div class="agreement">
+      <input type="checkbox" id="agree"> I confirm that all details are correct and agreed by both brokers.
+    </div>
+  </div>
+
+  <!-- Confirm Button -->
+  <div class="confirm">
+    <button onclick="confirmDeal()">Confirm Deal</button>
+  </div>
+
+</div>
+
+<script>
+  const qty = document.getElementById("qty");
+  const rate = document.getElementById("rate");
+  const total = document.getElementById("total");
+
+  function calculateTotal() {
+    let q = qty.value || 0;
+    let r = rate.value || 0;
+    total.innerText = q * r;
+  }
+
+  qty.addEventListener("input", calculateTotal);
+  rate.addEventListener("input", calculateTotal);
+
+  function confirmDeal() {
+    const agree = document.getElementById("agree").checked;
+    const color = document.getElementById("color").value;
+
+    if (!qty.value || !rate.value || !color) {
+      alert("Please fill all deal details!");
+      return;
+    }
+
+    if (!agree) {
+      alert("Please confirm agreement!");
+      return;
+    }
+
+    alert("✅ Deal Confirmed Successfully!");
+  }
+</script>
+
+</body>
+</html>

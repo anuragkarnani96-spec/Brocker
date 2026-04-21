@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Textile Broker Network</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body { font-family: Arial; background:#f5f7fa; margin:0; }
+
+.header {
+    background:#1e2a38;
+    color:white;
+    padding:15px;
+    font-size:20px;
+}
+
+.search-container {
+    background:white;
+    padding:20px;
+    margin:20px;
+    border-radius:10px;
+}
+
+.filter-group {
+    display:flex;
+    gap:15px;
+    flex-wrap:wrap;
+}
+
+select, input {
+    padding:10px;
+    border-radius:8px;
+    border:1px solid #ccc;
+}
+
+.results { margin:20px; }
+
+.broker-card {
+    background:white;
+    padding:15px;
+    margin-bottom:15px;
+    border-radius:10px;
+}
+
+.tag {
+    background:#e0e7ff;
+    padding:4px 8px;
+    border-radius:5px;
+    margin-right:5px;
+}
+
+button {
+    padding:8px 12px;
+    border:none;
+    border-radius:6px;
+    margin-top:10px;
+    cursor:pointer;
+}
+
+.view-btn { background:#2563eb; color:white; }
+.msg-btn { background:#10b981; color:white; }
+</style>
+</head>
+
+<body>
+
+<div class="header">Textile Broker Network</div>
+
+<div class="search-container">
+
+    <div class="filter-group">
+        <label><input type="radio" name="type" value="gray" checked> Gray</label>
+        <label><input type="radio" name="type" value="finished"> Finished</label>
+
+        <select id="cityFilter">
+            <option value="">All Cities</option>
+        </select>
+    </div>
+
+    <input type="text" id="searchInput" placeholder="Search fabric...">
+
+</div>
+
+<div class="results" id="results"></div>
+
+<script>
+
+const brokers = [
+    { name:"Ramesh Textiles", city:"Surat", type:"gray", fabrics:["cotton","polyester"] },
+    { name:"Kumar Fabrics", city:"Mumbai", type:"finished", fabrics:["lycra","spandex"] },
+    { name:"Shree Silk", city:"Bhiwandi", type:"gray", fabrics:["bamboo","cotton"] }
+];
+
+const resultsDiv = document.getElementById("results");
+const searchInput = document.getElementById("searchInput");
+const cityFilter = document.getElementById("cityFilter");
+
+// Load Cities
+[...new Set(brokers.map(b=>b.city))].forEach(city=>{
+    let opt = document.createElement("option");
+    opt.value = city.toLowerCase();
+    opt.textContent = city;
+    cityFilter.appendChild(opt);
+});
+
+// Render
+function render() {
+    const type = document.querySelector('input[name="type"]:checked').value;
+    const search = searchInput.value.toLowerCase();
+    const city = cityFilter.value;
+
+    resultsDiv.innerHTML = "";
+
+    const filtered = brokers.filter(b =>
+        b.type === type &&
+        (!city || b.city.toLowerCase() === city) &&
+        b.fabrics.some(f => f.includes(search))
+    );
+
+    if (!filtered.length) {
+        resultsDiv.innerHTML = "No brokers found";
+        return;
+    }
+
+    filtered.forEach(b => {
+        const card = document.createElement("div");
+        card.className = "broker-card";
+
+        card.innerHTML = `
+            <h3>${b.name}</h3>
+            <p>City: ${b.city}</p>
+            <p>Type: ${b.type}</p>
+
+            ${b.fabrics.map(f=>`<span class="tag">${f}</span>`).join("")}
+
+            <br>
+            <button class="view-btn">View Profile</button>
+            <button class="msg-btn" onclick="openChat('${b.name}','${b.city}')">Message</button>
+        `;
+
+        resultsDiv.appendChild(card);
+    });
+}
+
+// OPEN CHAT
+function openChat(name, city) {
+    localStorage.setItem("chatName", name);
+    localStorage.setItem("chatCity", city);
+    window.location.href = "chat.html";
+}
+
+// Events
+searchInput.addEventListener("input", render);
+cityFilter.addEventListener("change", render);
+document.querySelectorAll('input[name="type"]').forEach(r=>r.addEventListener("change", render));
+
+render();
+
+</script>
+
+</body>
+</html>

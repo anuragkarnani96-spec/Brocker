@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Broker Chat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    background: #ece5dd;
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
+
+/* HEADER */
+.chat-header {
+    background: #075e54;
+    color: white;
+    padding: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.deal-btn {
+    background: #ff9800;
+    border: none;
+    padding: 8px 12px;
+    color: white;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+/* CHAT */
+.chat-box {
+    flex: 1;
+    padding: 15px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+}
+
+.message {
+    max-width: 75%;
+    padding: 10px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+}
+
+.sent { background: #dcf8c6; align-self: flex-end; }
+.received { background: white; align-self: flex-start; }
+
+/* INPUT */
+.chat-input {
+    display: flex;
+    padding: 10px;
+    background: white;
+}
+
+.chat-input input {
+    flex: 1;
+    padding: 10px;
+    border-radius: 20px;
+    border: 1px solid #ccc;
+}
+
+.chat-input button {
+    margin-left: 10px;
+    padding: 10px;
+    border: none;
+    border-radius: 50%;
+    background: #25d366;
+    color: white;
+}
+
+/* DEAL POPUP */
+.deal-popup {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0,0,0,0.5);
+    display: none;
+    justify-content: center;
+    align-items: center;
+}
+
+.deal-box {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    width: 300px;
+}
+
+.deal-box input {
+    width: 100%;
+    padding: 8px;
+    margin-bottom: 10px;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+}
+
+.deal-box button {
+    width: 100%;
+    padding: 10px;
+    background: #28a745;
+    color: white;
+    border: none;
+    border-radius: 6px;
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<div class="chat-header">
+    <span id="chatTitle">Broker</span>
+    <button class="deal-btn" onclick="openDeal()">Do Deal</button>
+</div>
+
+<!-- CHAT -->
+<div class="chat-box" id="chatBox">
+    <div class="message received">Hello, what do you need?</div>
+</div>
+
+<!-- INPUT -->
+<div class="chat-input">
+    <input type="text" id="messageInput" placeholder="Type message...">
+    <button onclick="sendMessage()">➤</button>
+</div>
+
+<!-- DEAL POPUP -->
+<div class="deal-popup" id="dealPopup">
+    <div class="deal-box">
+        <h3>Create Deal</h3>
+        <input type="text" id="dealProduct" placeholder="Product (e.g. Cotton)">
+        <input type="number" id="dealQty" placeholder="Quantity (meters)">
+        <input type="number" id="dealRate" placeholder="Rate per meter">
+        <button onclick="submitDeal()">Confirm Deal</button>
+    </div>
+</div>
+
+<script>
+
+const chatBox = document.getElementById("chatBox");
+
+// Load name
+document.getElementById("chatTitle").innerText =
+    localStorage.getItem("chatName") + " - " + localStorage.getItem("chatCity");
+
+// Send Message
+function sendMessage() {
+    const input = document.getElementById("messageInput");
+    const text = input.value.trim();
+    if (!text) return;
+
+    const msg = document.createElement("div");
+    msg.className = "message sent";
+    msg.innerText = text;
+    chatBox.appendChild(msg);
+
+    input.value = "";
+    scrollBottom();
+}
+
+// Deal Popup
+function openDeal() {
+    document.getElementById("dealPopup").style.display = "flex";
+}
+
+// Submit Deal
+function submitDeal() {
+    const product = document.getElementById("dealProduct").value;
+    const qty = document.getElementById("dealQty").value;
+    const rate = document.getElementById("dealRate").value;
+
+    if (!product || !qty || !rate) {
+        alert("Fill all fields");
+        return;
+    }
+
+    const dealMsg = document.createElement("div");
+    dealMsg.className = "message sent";
+    dealMsg.innerHTML = `
+        📦 <b>Deal Proposal</b><br>
+        Product: ${product}<br>
+        Qty: ${qty} meters<br>
+        Rate: ₹${rate}/m
+    `;
+
+    chatBox.appendChild(dealMsg);
+
+    document.getElementById("dealPopup").style.display = "none";
+
+    scrollBottom();
+}
+
+// Scroll
+function scrollBottom() {
+    chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+</script>
+
+</body>
+</html>
